@@ -19,9 +19,13 @@ Summon **Sky** anywhere with **`⌥ Space`**, or let the floating obsidian-glass
 
 ## Screenshots
 
-| Floating Obsidian Orb & Command HUD | YouTube Search & Result Selection |
-| :---: | :---: |
-| ![SkyRide Orb HUD](docs/screenshots/obsidian-orb-hud.jpg) | ![SkyRide YouTube Control](docs/screenshots/youtube-search.jpg) |
+<p align="center">
+  <img src="docs/screenshots/hero-orb.jpg" alt="SkyRide Floating Obsidian Orb & Command Pill" width="100%" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/split-windows.jpg" alt="SkyRide Side-by-Side Window Tiling" width="100%" />
+</p>
 
 ---
 
