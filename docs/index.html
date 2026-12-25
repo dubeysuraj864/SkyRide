@@ -290,11 +290,6 @@
     footer a { color: var(--ink); text-decoration: none; }
 
     @media (max-width: 740px) {
-      .hero-grid { flex-direction: column-reverse; text-align: center; gap: 24px; }
-      .hero-copy { text-align: center; }
-      .hero p { margin: 0 auto 26px; }
-      .hero-actions { justify-content: center; }
-      .hero-mascot { width: 150px; }
       .grid-2, .steps, .connect-wrap { grid-template-columns: 1fr; }
       .nav-right a:not(.nav-cta) { display: none; }
     }
@@ -319,17 +314,13 @@
   <main>
     <section class="hero">
       <div class="container">
-        <div class="hero-grid">
-          <div class="hero-copy">
-            <div class="hero-eyebrow">SkyRide for macOS</div>
-            <h1>Control your Mac.<br />Just speak.</h1>
-            <p>A simple, 100% local AI voice assistant powered by Ollama. Open apps, search YouTube, and organize windows hands-free.</p>
-            <div class="hero-actions">
-              <a class="btn btn-blue" href="https://github.com/dubeysuraj864/SkyRide/releases/latest/download/SkyRide.dmg">Download DMG</a>
-              <a class="btn btn-ghost" href="https://github.com/dubeysuraj864/SkyRide" target="_blank" rel="noopener">★ Star on GitHub</a>
-            </div>
-          </div>
-          <img class="hero-mascot" src="assets/sky_mascot_hero.png" alt="SkyRide Mascot" />
+        <img class="hero-mascot" src="assets/sky_mascot_hero.png" alt="SkyRide Mascot" />
+        <div class="hero-eyebrow">SkyRide for macOS</div>
+        <h1>Control your Mac.<br />Just speak.</h1>
+        <p>A simple, 100% local AI voice assistant powered by Ollama. Open apps, search YouTube, and organize windows hands-free.</p>
+        <div class="hero-actions">
+          <a class="btn btn-blue" href="https://github.com/dubeysuraj864/SkyRide/releases/latest/download/SkyRide.dmg">Download DMG</a>
+          <a class="btn btn-ghost" href="https://github.com/dubeysuraj864/SkyRide" target="_blank" rel="noopener">★ Star on GitHub</a>
         </div>
         <div class="hero-showcase">
           <img src="assets/skyride_desktop_showcase.jpg" alt="SkyRide macOS Desktop Preview" />
