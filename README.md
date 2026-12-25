@@ -17,14 +17,10 @@ Summon **Sky** anywhere with **`⌥ Space`**, or let the floating obsidian-glass
 
 ---
 
-## Screenshots
+## Screenshot
 
 <p align="center">
-  <img src="docs/screenshots/hero-orb.jpg" alt="SkyRide Floating Obsidian Orb & Command Pill" width="100%" />
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/split-windows.jpg" alt="SkyRide Side-by-Side Window Tiling" width="100%" />
+  <img src="docs/screenshots/skyride-desktop.jpg" alt="SkyRide Floating Obsidian Orb on macOS Desktop" width="100%" />
 </p>
 
 ---
