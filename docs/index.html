@@ -3,412 +3,462 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SkyRide — Voice & Local AI Assistant for macOS</title>
-  <meta name="description" content="Control your Mac with your voice. A minimal, 100% local AI desktop assistant powered by Ollama." />
+  <title>SkyRide — Control your Mac with your voice.</title>
+  <meta name="description" content="A simple, local AI voice assistant for macOS powered by Ollama." />
   <link rel="icon" type="image/png" href="assets/skyride_mascot_logo.png" />
   <style>
     :root {
-      --bg: #070b14;
-      --surface: rgba(255, 255, 255, 0.045);
-      --border: rgba(255, 255, 255, 0.10);
-      --text: #f5f7fb;
-      --muted: #9aa6bd;
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --gold: #fbbf24;
+      --bg: #ffffff;
+      --bg-alt: #f5f5f7;
+      --ink: #1d1d1f;
+      --muted: #6e6e73;
+      --blue: #0071e3;
+      --blue-hover: #0077ed;
+      --dark-card: #0a0a0c;
+      --border: rgba(0, 0, 0, 0.08);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
-      background:
-        radial-gradient(900px 520px at 50% -80px, rgba(56, 189, 248, 0.16), transparent 65%),
-        radial-gradient(700px 420px at 85% 15%, rgba(129, 140, 248, 0.12), transparent 60%),
-        var(--bg);
-      color: var(--text);
-      line-height: 1.6;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.48;
       -webkit-font-smoothing: antialiased;
     }
 
-    .container {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 0 24px;
+    /* Sticky Apple-style frosted light nav */
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--border);
     }
-
-    /* Nav */
     nav {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 12px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 20px 0;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       text-decoration: none;
-      color: var(--text);
+      color: var(--ink);
       font-weight: 600;
       font-size: 16px;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.02em;
     }
     .brand img {
-      width: 30px;
-      height: 30px;
-      border-radius: 7px;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
     }
-    .nav-links {
+    .nav-right {
       display: flex;
       align-items: center;
       gap: 22px;
-      font-size: 14px;
+      font-size: 13px;
     }
-    .nav-links a {
+    .nav-right a {
       color: var(--muted);
       text-decoration: none;
       transition: color 0.15s;
     }
-    .nav-links a:hover { color: var(--text); }
+    .nav-right a:hover { color: var(--ink); }
+    .nav-cta {
+      background: var(--blue);
+      color: #ffffff !important;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+    .nav-cta:hover { background: var(--blue-hover); }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
 
     /* Hero */
     .hero {
+      padding: 72px 0 40px;
       text-align: center;
-      padding: 56px 0 36px;
     }
-    .hero-logo {
-      width: 84px;
-      height: 84px;
-      margin-bottom: 20px;
-      filter: drop-shadow(0 16px 32px rgba(56, 189, 248, 0.22));
-    }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.10);
-      border: 1px solid rgba(56, 189, 248, 0.24);
-      color: #7dd3fc;
-      font-size: 12.5px;
-      font-weight: 500;
-      margin-bottom: 18px;
-    }
-    h1 {
-      font-size: clamp(34px, 5vw, 54px);
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      line-height: 1.08;
-      margin-bottom: 16px;
-      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .subtitle {
-      max-width: 600px;
-      margin: 0 auto 28px;
-      font-size: 17.5px;
+    .hero-eyebrow {
+      font-size: 15px;
+      font-weight: 600;
       color: var(--muted);
+      letter-spacing: -0.01em;
+      margin-bottom: 10px;
     }
-    .cta-row {
+    .hero h1 {
+      font-size: clamp(40px, 6vw, 68px);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+      margin-bottom: 16px;
+    }
+    .hero p {
+      max-width: 560px;
+      margin: 0 auto 28px;
+      font-size: 19px;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+    }
+    .hero-actions {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 12px;
-      margin-bottom: 42px;
+      gap: 14px;
+      margin-bottom: 44px;
     }
     .btn {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 12px 22px;
-      border-radius: 12px;
-      font-size: 14.5px;
-      font-weight: 600;
+      gap: 7px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 500;
       text-decoration: none;
-      transition: transform 0.15s, background 0.15s, border-color 0.15s;
+      transition: transform 0.16s, background 0.16s, border-color 0.16s;
     }
     .btn:hover { transform: translateY(-1px); }
-    .btn-primary {
-      background: linear-gradient(135deg, #38bdf8, #6366f1);
+    .btn-blue {
+      background: var(--blue);
       color: #ffffff;
-      box-shadow: 0 10px 28px rgba(56, 189, 248, 0.25);
     }
-    .btn-secondary {
-      background: var(--surface);
+    .btn-blue:hover { background: var(--blue-hover); }
+    .btn-ghost {
+      background: var(--bg-alt);
+      color: var(--ink);
       border: 1px solid var(--border);
-      color: var(--text);
     }
-    .btn-secondary:hover { border-color: rgba(255, 255, 255, 0.26); }
+    .btn-ghost:hover { background: #ebebef; }
 
-    .preview-wrap {
-      border-radius: 18px;
+    /* Dark Studio Showcase popping on light background */
+    .dark-showcase {
+      border-radius: 28px;
       overflow: hidden;
-      border: 1px solid var(--border);
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
-      background: #0d1322;
+      background: #000000;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.16);
     }
-    .preview-wrap img {
+    .dark-showcase img {
       display: block;
       width: 100%;
       height: auto;
     }
 
     /* Sections */
-    section { padding: 54px 0; }
-    .section-title {
+    .band { padding: 84px 0; }
+    .band-alt { background: var(--bg-alt); }
+
+    .headline {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+    .subhead {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 600px;
+      margin-bottom: 40px;
+    }
+
+    /* Bento Grid */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 18px;
+    }
+    .bento-card {
+      border-radius: 24px;
+      padding: 32px;
+      overflow: hidden;
+    }
+    .bento-dark {
+      background: var(--dark-card);
+      color: #f5f5f7;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.14);
+    }
+    .bento-light {
+      background: var(--bg-alt);
+      color: var(--ink);
+    }
+    .span-12 { grid-column: span 12; }
+    .span-6 { grid-column: span 6; }
+    .span-4 { grid-column: span 4; }
+
+    .bento-card h3 {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .bento-card p {
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    .bento-dark p { color: #a1a1aa; }
+    .bento-light p { color: var(--muted); }
+
+    .bento-media {
+      margin-top: 24px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #000;
+    }
+    .bento-media img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Steps */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .step {
+      background: var(--bg);
+      border-radius: 22px;
+      padding: 28px;
+      border: 1px solid var(--border);
+    }
+    .step-kicker {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 10px;
+      letter-spacing: 0.04em;
+    }
+    .step h3 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .step p {
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+
+    /* Star & Author Section */
+    .connect-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+    }
+    .star-card {
+      background: #111115;
+      color: #ffffff;
+      border-radius: 24px;
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.14);
+    }
+    .star-card h3 {
       font-size: 26px;
       font-weight: 700;
       letter-spacing: -0.02em;
-      margin-bottom: 8px;
-      text-align: center;
+      margin-bottom: 10px;
     }
-    .section-sub {
-      color: var(--muted);
+    .star-card p {
+      color: #a1a1aa;
       font-size: 15px;
-      text-align: center;
-      margin-bottom: 30px;
+      margin-bottom: 24px;
     }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-    }
-    @media (max-width: 720px) {
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
-      .nav-links { gap: 14px; }
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px;
-    }
-    .card h3 {
-      font-size: 16px;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-    .card p {
-      font-size: 14px;
-      color: var(--muted);
-    }
-    .step-num {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent);
-      letter-spacing: 0.06em;
-      margin-bottom: 8px;
-    }
-
-    /* Benefits */
-    .benefits-box {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.07), rgba(129, 140, 248, 0.07));
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 28px;
-    }
-    .benefit-list {
-      list-style: none;
-      display: grid;
-      gap: 12px;
-      margin-top: 14px;
-    }
-    .benefit-list li {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      font-size: 14.5px;
-      color: #dbe4f3;
-    }
-    .check { color: #34d399; font-weight: 700; }
-
-    /* Star Banner */
-    .star-banner {
-      text-align: center;
-      padding: 30px 24px;
-      border-radius: 18px;
-      background: rgba(251, 191, 36, 0.07);
-      border: 1px solid rgba(251, 191, 36, 0.24);
-    }
-    .star-banner h3 { font-size: 19px; margin-bottom: 6px; }
-    .star-banner p { color: var(--muted); font-size: 14.5px; margin-bottom: 18px; }
     .btn-star {
-      background: rgba(251, 191, 36, 0.16);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      color: #fde68a;
+      background: #ffffff;
+      color: #1d1d1f;
+      align-self: flex-start;
     }
+    .btn-star:hover { background: #f5f5f7; }
 
-    /* About / Contact */
-    .author-card {
+    .me-card {
+      background: var(--bg-alt);
+      border-radius: 24px;
+      padding: 36px;
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
+      flex-direction: column;
       justify-content: space-between;
-      gap: 20px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 26px;
     }
-    .author-info h3 { font-size: 18px; margin-bottom: 4px; }
-    .author-meta { font-size: 13.5px; color: var(--accent); margin-bottom: 8px; }
-    .author-bio { font-size: 14px; color: var(--muted); max-width: 480px; }
-    .contact-links {
+    .me-card h3 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+    .me-loc {
+      font-size: 13.5px;
+      color: var(--blue);
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+    .me-card p {
+      font-size: 14.5px;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+    .me-links {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
+    }
+    .btn-sm {
+      padding: 9px 16px;
+      font-size: 13.5px;
     }
 
     footer {
+      padding: 32px 0 48px;
       text-align: center;
-      padding: 28px 0 44px;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--muted);
       border-top: 1px solid var(--border);
     }
-    footer a { color: var(--text); text-decoration: none; }
+    footer a { color: var(--ink); text-decoration: none; }
+
+    @media (max-width: 780px) {
+      .span-6, .span-4 { grid-column: span 12; }
+      .steps, .connect-grid { grid-template-columns: 1fr; }
+      .nav-right a:not(.nav-cta) { display: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="nav-wrap">
     <nav>
       <a class="brand" href="#">
         <img src="assets/skyride_mascot_logo.png" alt="SkyRide" />
         <span>SkyRide</span>
       </a>
-      <div class="nav-links">
-        <a href="#features">Features</a>
+      <div class="nav-right">
+        <a href="#overview">Overview</a>
         <a href="#how-it-works">How It Works</a>
         <a href="#connect">Connect</a>
-        <a href="https://github.com/dubeysuraj864/SkyRide" target="_blank" rel="noopener">GitHub ★</a>
+        <a class="nav-cta" href="https://github.com/dubeysuraj864/SkyRide/releases/latest/download/SkyRide.dmg">Download</a>
       </div>
     </nav>
-
-    <header class="hero">
-      <img class="hero-logo" src="assets/skyride_mascot_logo.png" alt="SkyRide Mascot" />
-      <div><span class="badge">macOS 14+ • 100% Local AI via Ollama</span></div>
-      <h1>Your Mac, controlled by voice.</h1>
-      <p class="subtitle">
-        Summon <strong>Sky</strong> with <strong>⌥ Space</strong> or speak hands-free. Open apps, search YouTube, tile dual-monitor windows, and chain multi-step tasks locally.
-      </p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/dubeysuraj864/SkyRide/releases/latest/download/SkyRide.dmg">
-          Download SkyRide.dmg
-        </a>
-        <a class="btn btn-secondary" href="https://github.com/dubeysuraj864/SkyRide" target="_blank" rel="noopener">
-          ★ Star on GitHub
-        </a>
-      </div>
-      <div class="preview-wrap">
-        <img src="screenshots/skyride_preview.jpg" alt="SkyRide running on macOS Desktop" />
-      </div>
-    </header>
-
-    <section id="features">
-      <h2 class="section-title">What SkyRide Provides</h2>
-      <p class="section-sub">Fast, private desktop automation built natively in Swift for macOS.</p>
-      <div class="grid-2">
-        <div class="card">
-          <h3>100% Local AI Planning</h3>
-          <p>Runs on Ollama (<code>qwen2.5:3b</code>) with zero cloud API keys required, plus optional Gemini or OpenAI support.</p>
-        </div>
-        <div class="card">
-          <h3>Browser &amp; YouTube Control</h3>
-          <p>Search YouTube, Google, or GitHub, open the 1st or 2nd video result, and close or switch tabs by content.</p>
-        </div>
-        <div class="card">
-          <h3>Multi-Monitor Window Tiling</h3>
-          <p>Snap apps left/right, split two browser windows side by side, or move windows between your MacBook and external display.</p>
-        </div>
-        <div class="card">
-          <h3>Hands-Free Voice &amp; Natural TTS</h3>
-          <p>Adaptive noise threshold filters background chatter, with accent normalization and natural female voice feedback.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="how-it-works">
-      <h2 class="section-title">How It Works</h2>
-      <p class="section-sub">Three steps from your voice to action — all on your Mac.</p>
-      <div class="grid-3">
-        <div class="card">
-          <div class="step-num">01 / LISTEN</div>
-          <h3>Speak or press ⌥ Space</h3>
-          <p>macOS Speech Recognition transcribes your command cleanly while filtering ambient noise below your threshold.</p>
-        </div>
-        <div class="card">
-          <div class="step-num">02 / PLAN</div>
-          <h3>Local AI plans the steps</h3>
-          <p>Ollama inspects live context (installed apps, open Chrome tabs, connected displays) and builds an action sequence.</p>
-        </div>
-        <div class="card">
-          <div class="step-num">03 / EXECUTE</div>
-          <h3>Runs instantaneously</h3>
-          <p>SkyRide automates Chrome, Safari, Finder, System Settings, Music, and window bounds safely in milliseconds.</p>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <div class="benefits-box">
-        <h2 style="font-size: 21px; margin-bottom: 4px;">How SkyRide Helps You</h2>
-        <p style="color: var(--muted); font-size: 14px;">Built to save clicks, context switches, and repetitive desktop friction.</p>
-        <ul class="benefit-list">
-          <li><span class="check">✓</span><span><strong>Chain multiple tasks in one sentence:</strong> “Open YouTube and search SwiftUI, then open Slack.”</span></li>
-          <li><span class="check">✓</span><span><strong>Stay private by default:</strong> your voice commands and local AI plans never need to leave your Mac.</span></li>
-          <li><span class="check">✓</span><span><strong>Works with your real setup:</strong> auto-discovers every app in <code>/Applications</code> and handles multi-display geometry.</span></li>
-        </ul>
-      </div>
-    </section>
-
-    <section>
-      <div class="star-banner">
-        <h3>Enjoying SkyRide? Please give it a ★ on GitHub!</h3>
-        <p>Your star helps more macOS developers discover the project and keeps open-source updates coming.</p>
-        <a class="btn btn-star" href="https://github.com/dubeysuraj864/SkyRide" target="_blank" rel="noopener">
-          ★ Star dubeysuraj864/SkyRide
-        </a>
-      </div>
-    </section>
-
-    <section id="connect">
-      <div class="author-card">
-        <div class="author-info">
-          <h3>Suraj Dubey</h3>
-          <div class="author-meta">@dubeysuraj864 • Delhi, India</div>
-          <p class="author-bio">
-            Builder of SkyRide and local AI tools for Apple Silicon. Have feedback, ideas, or want to collaborate? Let’s connect!
-          </p>
-        </div>
-        <div class="contact-links">
-          <a class="btn btn-primary" href="https://www.linkedin.com/in/dubeysuraj864/" target="_blank" rel="noopener">
-            Connect on LinkedIn
-          </a>
-          <a class="btn btn-secondary" href="mailto:dubeysuraj864@gmail.com">
-            Email Me
-          </a>
-          <a class="btn btn-secondary" href="https://github.com/dubeysuraj864" target="_blank" rel="noopener">
-            GitHub
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <footer>
-      SkyRide • Open-source under MIT • Made by <a href="https://www.linkedin.com/in/dubeysuraj864/" target="_blank" rel="noopener">Suraj Dubey</a>
-    </footer>
   </div>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-eyebrow">SkyRide for macOS</div>
+        <h1>Control your Mac.<br />Just speak.</h1>
+        <p>A fast, 100% local AI voice assistant powered by Ollama. Open apps, search YouTube, and organize displays hands-free.</p>
+        <div class="hero-actions">
+          <a class="btn btn-blue" href="https://github.com/dubeysuraj864/SkyRide/releases/latest/download/SkyRide.dmg">Download DMG</a>
+          <a class="btn btn-ghost" href="https://github.com/dubeysuraj864/SkyRide" target="_blank" rel="noopener">★ Star on GitHub</a>
+        </div>
+        <div class="dark-showcase">
+          <img src="assets/apple_hero_dark.jpg" alt="SkyRide running on MacBook Pro" />
+        </div>
+      </div>
+    </section>
+
+    <section id="overview" class="band">
+      <div class="container">
+        <h2 class="headline">Built for speed. Private by design.</h2>
+        <p class="subhead">Say what you want once — SkyRide plans every step locally and executes across your desktop.</p>
+
+        <div class="bento">
+          <div class="bento-card bento-dark span-12">
+            <h3>Multi-window &amp; multi-monitor control.</h3>
+            <p>Snap Chrome and your editor side by side, open a second window on the right, or move any window to your external display with one sentence.</p>
+            <div class="bento-media">
+              <img src="assets/apple_bento_split.jpg" alt="Side-by-side dark macOS window tiling" />
+            </div>
+          </div>
+
+          <div class="bento-card bento-light span-4">
+            <h3>100% Local AI</h3>
+            <p>Runs privately on your Mac with Ollama (<code>qwen2.5:3b</code>). No cloud lock-in or required API keys.</p>
+          </div>
+          <div class="bento-card bento-light span-4">
+            <h3>YouTube &amp; Browser</h3>
+            <p>Search YouTube directly, open the 1st or 2nd video result, and close or focus tabs by name.</p>
+          </div>
+          <div class="bento-card bento-light span-4">
+            <h3>Knows Every App</h3>
+            <p>Auto-discovers apps in <code>/Applications</code> so tools like eqMac, Xcode, and Slack open reliably.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="band band-alt">
+      <div class="container">
+        <h2 class="headline">How it works.</h2>
+        <p class="subhead">Three quiet steps from your voice to done.</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-kicker">01</div>
+            <h3>Listen</h3>
+            <p>Tap the floating mascot or press ⌥ Space. Adaptive thresholds filter background noise automatically.</p>
+          </div>
+          <div class="step">
+            <div class="step-kicker">02</div>
+            <h3>Plan</h3>
+            <p>Local Ollama reads live context — open Chrome tabs, displays, and installed apps — to plan multi-step actions.</p>
+          </div>
+          <div class="step">
+            <div class="step-kicker">03</div>
+            <h3>Execute</h3>
+            <p>Controls Chrome, Finder, System Settings, Music, and window bounds natively in milliseconds.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="connect" class="band">
+      <div class="container">
+        <div class="connect-grid">
+          <div class="star-card">
+            <div>
+              <h3>Support SkyRide on GitHub.</h3>
+              <p>If SkyRide saves you clicks or inspires your own macOS workflows, please leave a ★ Star on the repository.</p>
+            </div>
+            <a class="btn btn-star" href="https://github.com/dubeysuraj864/SkyRide" target="_blank" rel="noopener">★ Star dubeysuraj864/SkyRide</a>
+          </div>
+
+          <div class="me-card">
+            <div>
+              <h3>Suraj Dubey</h3>
+              <div class="me-loc">@dubeysuraj864 • Delhi, India</div>
+              <p>Creator of SkyRide and local AI tools for macOS. Always happy to connect, share ideas, or collaborate.</p>
+            </div>
+            <div class="me-links">
+              <a class="btn btn-blue btn-sm" href="https://www.linkedin.com/in/dubeysuraj864/" target="_blank" rel="noopener">LinkedIn</a>
+              <a class="btn btn-ghost btn-sm" href="mailto:dubeysuraj864@gmail.com">Email</a>
+              <a class="btn btn-ghost btn-sm" href="https://github.com/dubeysuraj864" target="_blank" rel="noopener">GitHub</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      SkyRide • Open-source under MIT • Built by <a href="https://www.linkedin.com/in/dubeysuraj864/" target="_blank" rel="noopener">Suraj Dubey</a>
+    </div>
+  </footer>
 </body>
 </html>
