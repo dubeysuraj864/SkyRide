@@ -12,9 +12,8 @@ enum SkyPhase: Equatable {
     case error
 }
 
-/// Clean, authentic Apple-Siri-style floating orb rendered from the bundled high-res sphere asset.
-/// Zero wobbly code-drawn tubes, zero outer glow — just smooth continuous rotation and gentle
-/// voice-reactive breathing that matches the SkyRide app icon 1:1.
+/// Renders the exact Siri-style globe (`orb_core.png`) matching the SkyRide app icon 1:1.
+/// Smooth voice-reactive breathing & subtle inner rotation with zero wobbly code tubes.
 struct SiriOrbView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let phase: SkyPhase
@@ -26,10 +25,11 @@ struct SiriOrbView: View {
            let img = NSImage(contentsOf: url) {
             return img
         }
-        return nil
+        let fallbackPath = Bundle.main.bundlePath + "/Contents/Resources/orb_core.png"
+        return NSImage(contentsOfFile: fallbackPath)
     }()
 
-    init(phase: SkyPhase, audioLevel: Float, size: CGFloat = 46) {
+    init(phase: SkyPhase, audioLevel: Float, size: CGFloat = 48) {
         self.phase = phase
         self.audioLevel = audioLevel
         self.size = size
@@ -39,24 +39,24 @@ struct SiriOrbView: View {
         TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: reduceMotion)) { timeline in
             let t = timeline.date.timeIntervalSinceReferenceDate
             let level = Double(min(max(audioLevel, 0), 1))
-            let rotationSpeed: Double = {
-                switch phase {
-                case .idle: return 4.0
-                case .listening: return 10.0
-                case .speakingIn: return 22.0
-                case .thinking: return 36.0
-                case .executing: return 26.0
-                case .speaking: return 18.0
-                case .done: return 10.0
-                case .error: return 6.0
-                }
-            }()
+
             let scale: CGFloat = {
                 switch phase {
                 case .idle: return 1.0
-                case .speakingIn: return 1.0 + CGFloat(level * 0.11)
-                case .thinking, .executing: return 1.0 + CGFloat(sin(t * 4.0) * 0.025)
+                case .speakingIn: return 1.0 + CGFloat(level * 0.12)
+                case .thinking, .executing: return 1.0 + CGFloat(sin(t * 4.5) * 0.03)
                 default: return 1.0 + CGFloat(level * 0.04)
+                }
+            }()
+
+            let slowAngle: Double = {
+                switch phase {
+                case .idle: return 0
+                case .listening: return sin(t * 0.7) * 6.0
+                case .speakingIn: return sin(t * 1.6) * 12.0
+                case .thinking: return (t * 28.0).truncatingRemainder(dividingBy: 360)
+                case .executing: return (t * 20.0).truncatingRemainder(dividingBy: 360)
+                default: return sin(t * 1.0) * 5.0
                 }
             }()
 
@@ -67,9 +67,10 @@ struct SiriOrbView: View {
                         .interpolation(.high)
                         .aspectRatio(contentMode: .fit)
                         .frame(width: size, height: size)
-                        .rotationEffect(.degrees((t * rotationSpeed).truncatingRemainder(dividingBy: 360)))
-                        .saturation(phase == .idle ? 0.72 : (phase == .error ? 0.35 : 1.05))
-                        .opacity(phase == .idle ? 0.78 : 0.96)
+                        .rotationEffect(.degrees(slowAngle))
+                        .saturation(phase == .idle ? 0.85 : (phase == .error ? 0.35 : 1.08))
+                        .brightness(phase == .speakingIn ? level * 0.08 : 0.0)
+                        .opacity(phase == .idle ? 0.88 : 1.0)
                         .overlay(
                             Circle()
                                 .fill(phase == .error ? Color.red.opacity(0.28) : .clear)
@@ -89,7 +90,7 @@ struct SiriOrbView: View {
             .clipShape(Circle())
             .overlay(
                 Circle()
-                    .strokeBorder(.white.opacity(phase == .idle ? 0.22 : 0.38), lineWidth: 0.75)
+                    .strokeBorder(.white.opacity(phase == .idle ? 0.20 : 0.35), lineWidth: 0.75)
             )
             .scaleEffect(scale)
         }
