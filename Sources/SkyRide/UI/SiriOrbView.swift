@@ -1,9 +1,9 @@
 import SwiftUI
 
 enum SkyPhase: Equatable {
-    case idle        // Calm luminous sapphire/cyan/magenta glass orb
-    case listening   // Armed & ready (bright cyan/magenta/gold glow)
-    case speakingIn  // Live user voice (expanded, vibrant, zero flicker)
+    case idle        // Calm crystal-transparent glass orb
+    case listening   // Armed & ready
+    case speakingIn  // Live user voice (smoothly reactive, zero flicker)
     case thinking    // Precision orbital compute arc
     case executing   // Clean cyan/magenta sweep
     case speaking    // Warm pearlescent bloom
@@ -11,9 +11,9 @@ enum SkyPhase: Equatable {
     case error       // Soft muted coral rim
 }
 
-/// Luminous Siri-inspired glass orb matching SkyRide's app icon palette:
-/// deep sapphire sphere with cyan, electric magenta-violet, and warm peach-gold silk ribbons.
-/// Zero flicker: pure continuous-time Canvas math with no competing implicit `.animation()`.
+/// Crystal-transparent Siri-inspired glass orb (zero outer halo glow).
+/// Uses live macOS behind-window vibrancy so the desktop/windows shine right through the glass,
+/// with luminous cyan, magenta-violet, and warm peach-gold silk ribbons inside.
 struct SiriOrbView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let phase: SkyPhase
@@ -47,29 +47,19 @@ struct SiriOrbView: View {
             let scale = 1.0 + (phase == .speakingIn ? level * 0.09 : 0.0)
 
             ZStack {
-                // Soft chromatic ambient aura
-                Circle()
-                    .fill(
-                        RadialGradient(
-                            colors: [
-                                colors.cyan.opacity(0.32 + energy * 0.16),
-                                colors.magenta.opacity(0.20 + energy * 0.10),
-                                .clear
-                            ],
-                            center: .center,
-                            startRadius: size * 0.22,
-                            endRadius: size * 0.78
-                        )
-                    )
-                    .frame(width: size * 1.56, height: size * 1.56)
+                // Truly transparent behind-window glass sphere (no opaque navy fill, no outer glow)
+                VisualEffectBackground(material: .hudWindow, blendingMode: .behindWindow)
+                    .frame(width: size, height: size)
+                    .clipShape(Circle())
+                    .opacity(0.65)
 
-                // Deep royal sapphire glass core (matches app icon background)
+                // Subtle translucent sapphire glass tint so background shines through cleanly
                 Circle()
                     .fill(
                         RadialGradient(
                             colors: [
-                                Color(red: 0.12, green: 0.20, blue: 0.48).opacity(0.95),
-                                Color(red: 0.06, green: 0.09, blue: 0.26).opacity(0.98)
+                                Color(red: 0.18, green: 0.32, blue: 0.72).opacity(0.18),
+                                Color(red: 0.08, green: 0.14, blue: 0.38).opacity(0.32)
                             ],
                             center: UnitPoint(x: 0.36, y: 0.30),
                             startRadius: 2,
@@ -86,13 +76,12 @@ struct SiriOrbView: View {
                     let cy = h / 2
                     let r = min(w, h) * 0.42
 
-                    // Warm center pearlescent-gold bloom (like the reference orb!)
-                    let coreRadius = r * (0.58 + energy * 0.34)
+                    let coreRadius = r * (0.54 + energy * 0.30)
                     let centerPt = CGPoint(x: cx + sin(t * 0.8) * r * 0.08, y: cy + cos(t * 0.7) * r * 0.08)
                     let coreGrad = Gradient(colors: [
-                        colors.gold.opacity(0.62 + energy * 0.25),
-                        colors.magenta.opacity(0.38 + energy * 0.18),
-                        colors.cyan.opacity(0.24),
+                        colors.gold.opacity(0.55 + energy * 0.22),
+                        colors.magenta.opacity(0.34 + energy * 0.15),
+                        colors.cyan.opacity(0.20),
                         .clear
                     ])
                     context.fill(
@@ -102,9 +91,9 @@ struct SiriOrbView: View {
 
                     let speed = phase == .thinking ? 2.5 : (phase == .speakingIn ? 2.1 : 1.1)
                     let ribbons: [(Color, Double, Double, Double, Double)] = [
-                        (colors.cyan, 0.92, 0.0, 1.0, 2.2),
-                        (colors.magenta, 0.88, 2.05, 1.25, 2.0),
-                        (colors.gold, 0.82, 4.1, 0.9, 1.65)
+                        (colors.cyan, 0.92, 0.0, 1.0, 2.1),
+                        (colors.magenta, 0.88, 2.05, 1.25, 1.9),
+                        (colors.gold, 0.82, 4.1, 0.9, 1.55)
                     ]
 
                     for (color, alpha, offset, freq, lineW) in ribbons {
@@ -128,7 +117,7 @@ struct SiriOrbView: View {
                         }
                         path.closeSubpath()
 
-                        let opacity = phase == .idle ? alpha * 0.62 : alpha * (0.70 + energy * 0.28)
+                        let opacity = phase == .idle ? alpha * 0.65 : alpha * (0.72 + energy * 0.25)
                         context.stroke(
                             path,
                             with: .color(color.opacity(opacity)),
@@ -136,7 +125,6 @@ struct SiriOrbView: View {
                         )
                     }
 
-                    // Precision compute arc while thinking/executing
                     if phase == .thinking || phase == .executing {
                         var arc = Path()
                         let startAngle = Angle.radians(t * 3.4)
@@ -153,13 +141,13 @@ struct SiriOrbView: View {
                 .clipShape(Circle())
                 .blendMode(.screen)
 
-                // Curved glass specular highlight (matches the crisp glass dome in the icon)
+                // Crisp glass dome specular highlight
                 Circle()
                     .fill(
                         LinearGradient(
-                            colors: [.white.opacity(0.36), .white.opacity(0.05), .clear],
+                            colors: [.white.opacity(0.42), .white.opacity(0.06), .clear],
                             startPoint: .topLeading,
-                            endPoint: UnitPoint(x: 0.58, y: 0.58)
+                            endPoint: UnitPoint(x: 0.56, y: 0.56)
                         )
                     )
                     .frame(width: size * 0.90, height: size * 0.90)
@@ -170,25 +158,26 @@ struct SiriOrbView: View {
                     )
                     .allowsHitTesting(false)
 
-                // Prismatic cyan-magenta glass rim
+                // Clean hairline prismatic glass rim (no outer shadow/glow)
                 Circle()
                     .strokeBorder(
                         AngularGradient(
                             colors: [
+                                .white.opacity(0.65),
                                 colors.cyan.opacity(0.75),
                                 colors.magenta.opacity(0.70),
-                                colors.gold.opacity(0.65),
-                                colors.cyan.opacity(0.75)
+                                colors.gold.opacity(0.60),
+                                .white.opacity(0.65)
                             ],
                             center: .center
                         ),
-                        lineWidth: 1.1
+                        lineWidth: 1.0
                     )
                     .frame(width: size, height: size)
             }
             .scaleEffect(scale)
         }
-        .frame(width: size + 24, height: size + 24)
+        .frame(width: size + 12, height: size + 12)
     }
 
     private struct OrbPalette {
@@ -212,7 +201,6 @@ struct SiriOrbView: View {
                 gold: Color(red: 0.88, green: 1.00, blue: 0.94)
             )
         default:
-            // Unified cyan + magenta-violet + warm peach-gold matching the app icon!
             return OrbPalette(
                 cyan: Color(red: 0.14, green: 0.86, blue: 1.00),
                 magenta: Color(red: 0.86, green: 0.28, blue: 0.96),
