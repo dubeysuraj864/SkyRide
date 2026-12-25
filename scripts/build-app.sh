@@ -50,6 +50,9 @@ fi
 if [ -f "$ROOT_DIR/Assets/orb_core.png" ]; then
     cp "$ROOT_DIR/Assets/orb_core.png" "$RESOURCES_DIR/orb_core.png"
 fi
+for sprite in "$ROOT_DIR/Assets"/mascot_*.png; do
+    [ -f "$sprite" ] && cp "$sprite" "$RESOURCES_DIR/$(basename "$sprite")"
+done
 
 # Ad-hoc sign with a stable identifier so macOS TCC binds permissions cleanly
 codesign --force --deep --sign - --identifier "com.skyride.assistant" "$APP_DIR" >/dev/null 2>&1 || true

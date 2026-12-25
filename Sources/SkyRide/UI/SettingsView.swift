@@ -6,15 +6,23 @@ struct SettingsView: View {
     @ObservedObject var voiceEngine: VoiceEngine
     @Environment(\.dismiss) private var dismiss
     var onContinuousChanged: (Bool) -> Void
+    var onClose: (() -> Void)? = nil
 
     var body: some View {
+        ScrollView {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Text("SkyRide Settings")
                     .font(.system(size: 14, weight: .semibold, design: .rounded))
                 Spacer()
-                Button("Done") { dismiss() }
-                    .keyboardShortcut(.defaultAction)
+                Button("Done") {
+                    if let onClose {
+                        onClose()
+                    } else {
+                        dismiss()
+                    }
+                }
+                .keyboardShortcut(.defaultAction)
             }
 
             Divider()
@@ -138,7 +146,9 @@ struct SettingsView: View {
             .controlSize(.small)
         }
         .padding(16)
-        .frame(width: 340)
+        }
+        .frame(width: 400)
+        .frame(minHeight: 460, maxHeight: 620)
     }
 
     private func openPrivacyPane(_ anchor: String) {

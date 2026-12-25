@@ -7,18 +7,23 @@ struct SkyRideApp: App {
 
     var body: some Scene {
         Settings {
-            EmptyView()
+            SettingsView(
+                settings: delegate.state.settings,
+                voiceEngine: delegate.state.voiceEngine,
+                onContinuousChanged: { delegate.state.setContinuousMode($0) }
+            )
         }
     }
 }
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private let state = AppState()
+    let state = AppState()
     private let permissions = PermissionsManager.shared
     private var statusItem: NSStatusItem?
     private var panel: FloatingPanel?
     private var onboardingWindow: NSWindow?
+    private var settingsWindow: NSWindow?
     private var hotkey: GlobalHotkey?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -128,10 +133,41 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         showOnboardingWindow()
     }
 
-    @objc private func menuSettings() {
-        panel?.makeKeyAndOrderFront(nil)
+    private func showSettingsWindow() {
+        if let settingsWindow {
+            settingsWindow.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
+
+        let view = SettingsView(
+            settings: state.settings,
+            voiceEngine: state.voiceEngine,
+            onContinuousChanged: { [weak self] enabled in
+                self?.state.setContinuousMode(enabled)
+            },
+            onClose: { [weak self] in
+                self?.settingsWindow?.close()
+            }
+        )
+
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 420, height: 560),
+            styleMask: [.titled, .closable],
+            backing: .buffered,
+            defer: false
+        )
+        window.title = "SkyRide Settings"
+        window.center()
+        window.isReleasedWhenClosed = false
+        window.contentView = NSHostingView(rootView: view)
+        window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
-        state.showSettings = true
+        self.settingsWindow = window
+    }
+
+    @objc private func menuSettings() {
+        showSettingsWindow()
     }
 
     @objc private func menuQuit() {
