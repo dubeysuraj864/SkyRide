@@ -54,8 +54,18 @@ for sprite in "$ROOT_DIR/Assets"/mascot_*.png; do
     [ -f "$sprite" ] && cp "$sprite" "$RESOURCES_DIR/$(basename "$sprite")"
 done
 
-# Ad-hoc sign with a stable identifier so macOS TCC binds permissions cleanly
-codesign --force --deep --sign - --identifier "com.skyride.assistant" "$APP_DIR" >/dev/null 2>&1 || true
+# Sign with a real Apple Development identity when available so macOS TCC keeps permissions across rebuilds;
+# fall back to ad-hoc signing for users building without a developer certificate.
+SIGN_ID="${CODESIGN_IDENTITY:-}"
+if [ -z "$SIGN_ID" ]; then
+    SIGN_ID="$(security find-identity -v -p codesigning 2>/dev/null | sed -n 's/.*"\(Apple Development:[^"]*\)".*/\1/p' | head -n 1 || true)"
+fi
+if [ -n "$SIGN_ID" ]; then
+    echo "Signing with: $SIGN_ID"
+    codesign --force --deep --sign "$SIGN_ID" --identifier "com.skyride.assistant" "$APP_DIR"
+else
+    codesign --force --deep --sign - --identifier "com.skyride.assistant" "$APP_DIR" >/dev/null 2>&1 || true
+fi
 
 echo "Built bundle: $APP_DIR"
 

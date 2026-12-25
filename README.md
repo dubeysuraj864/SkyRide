@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="Assets/skyride_logo_rounded.png" width="128" height="128" alt="SkyRide Icon" />
+<img src="Assets/skyride_mascot_logo.png" width="128" height="128" alt="SkyRide Icon" />
 
 # SkyRide
 
 **A minimalist, Siri-inspired native macOS voice & AI desktop assistant powered by local Ollama (`qwen2.5:3b`).**
 
-Summon **Sky** anywhere with **`⌥ Space`**, or let the floating obsidian-glass orb listen hands-free with adaptive voice thresholds.
+Summon **Sky** anywhere with **`⌥ Space`**, or let the floating mascot listen hands-free with adaptive voice thresholds.
 
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?style=flat-square&logo=apple)
 ![Swift 5.10+](https://img.shields.io/badge/Swift-5.10%2B-orange?style=flat-square&logo=swift)
@@ -20,15 +20,15 @@ Summon **Sky** anywhere with **`⌥ Space`**, or let the floating obsidian-glass
 ## Screenshot
 
 <p align="center">
-  <img src="docs/screenshots/skyride-desktop.jpg" alt="SkyRide Floating Obsidian Orb on macOS Desktop" width="100%" />
+  <img src="docs/screenshots/skyride_preview.jpg" alt="SkyRide Floating Assistant on macOS Desktop" width="100%" />
 </p>
 
 ---
 
 ## Features
 
-- **Minimal Futuristic Floating Orb**
-  - Draggable, zero-flicker **obsidian sapphire glass sphere** with fluid harmonic plasma ribbons that react smoothly to your live voice.
+- **Minimal Floating Sky Mascot**
+  - Draggable, zero-flicker floating assistant with smooth voice-reactive poses & breathing.
   - **Tap:** toggle continuous hands-free listening
   - **Drag:** reposition anywhere across displays (saved across launches, clamped inside visible screen bounds)
   - **Hold (`0.45s`):** open the quick Type Command pill
