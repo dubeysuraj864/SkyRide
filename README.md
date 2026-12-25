@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="Assets/skyride_icon_1024.png" width="128" height="128" alt="SkyRide Icon" />
+<img src="Assets/skyride_logo_rounded.png" width="128" height="128" alt="SkyRide Icon" />
 
 # SkyRide
 
