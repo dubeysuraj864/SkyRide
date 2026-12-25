@@ -54,15 +54,22 @@ for sprite in "$ROOT_DIR/Assets"/mascot_*.png; do
     [ -f "$sprite" ] && cp "$sprite" "$RESOURCES_DIR/$(basename "$sprite")"
 done
 
-# Sign with a real Apple Development identity when available so macOS TCC keeps permissions across rebuilds;
-# fall back to ad-hoc signing for users building without a developer certificate.
+# Sign with Developer ID (for distribution/notarization) or Apple Development (stable local TCC)
+# when available; fall back to ad-hoc signing for users building without a certificate.
 SIGN_ID="${CODESIGN_IDENTITY:-}"
+if [ -z "$SIGN_ID" ]; then
+    SIGN_ID="$(security find-identity -v -p codesigning 2>/dev/null | sed -n 's/.*"\(Developer ID Application:[^"]*\)".*/\1/p' | head -n 1 || true)"
+fi
 if [ -z "$SIGN_ID" ]; then
     SIGN_ID="$(security find-identity -v -p codesigning 2>/dev/null | sed -n 's/.*"\(Apple Development:[^"]*\)".*/\1/p' | head -n 1 || true)"
 fi
 if [ -n "$SIGN_ID" ]; then
     echo "Signing with: $SIGN_ID"
-    codesign --force --deep --sign "$SIGN_ID" --identifier "com.skyride.assistant" "$APP_DIR"
+    if [[ "$SIGN_ID" == "Developer ID Application:"* ]]; then
+        codesign --force --deep --options runtime --timestamp --sign "$SIGN_ID" --identifier "com.skyride.assistant" "$APP_DIR"
+    else
+        codesign --force --deep --sign "$SIGN_ID" --identifier "com.skyride.assistant" "$APP_DIR"
+    fi
 else
     codesign --force --deep --sign - --identifier "com.skyride.assistant" "$APP_DIR" >/dev/null 2>&1 || true
 fi
@@ -79,5 +86,13 @@ if [ "$CONFIG" = "release" ] && [ "${SKIP_DMG:-0}" != "1" ]; then
     rm -f "$DMG_PATH"
     hdiutil create -volname "SkyRide" -srcfolder "$DMG_STAGE" -ov -format UDZO "$DMG_PATH" >/dev/null
     rm -rf "$DMG_STAGE"
+    if [[ "${SIGN_ID:-}" == "Developer ID Application:"* ]]; then
+        codesign --force --timestamp --sign "$SIGN_ID" "$DMG_PATH"
+        if [ -n "${NOTARY_PROFILE:-}" ]; then
+            echo "Notarizing and stapling SkyRide.dmg..."
+            xcrun notarytool submit "$DMG_PATH" --keychain-profile "$NOTARY_PROFILE" --wait
+            xcrun stapler staple "$DMG_PATH"
+        fi
+    fi
     echo "Built DMG: $DMG_PATH ($(du -h "$DMG_PATH" | cut -f1))"
 fi
