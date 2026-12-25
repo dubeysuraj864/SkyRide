@@ -111,27 +111,20 @@ struct OverlayView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 13)
-                .padding(.vertical, 9)
+                .padding(.horizontal, 11)
+                .padding(.vertical, 6)
                 .background(
                     ZStack {
-                        VisualEffectBackground(material: .hudWindow, blendingMode: .behindWindow)
-                        Color(red: 0.05, green: 0.06, blue: 0.12).opacity(0.72)
+                        VisualEffectBackground(material: .popover, blendingMode: .behindWindow)
+                        Color.black.opacity(0.32)
                     }
                 )
                 .clipShape(Capsule())
                 .overlay(
                     Capsule()
-                        .strokeBorder(
-                            LinearGradient(
-                                colors: [.white.opacity(0.28), .white.opacity(0.08)],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            ),
-                            lineWidth: 0.8
-                        )
+                        .strokeBorder(.white.opacity(0.18), lineWidth: 0.6)
                 )
-                .shadow(color: .black.opacity(0.32), radius: 14, y: 5)
+                .shadow(color: .black.opacity(0.20), radius: 8, y: 3)
                 .transition(.move(edge: .leading).combined(with: .opacity))
             }
 

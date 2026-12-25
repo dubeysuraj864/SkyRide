@@ -93,8 +93,8 @@ final class AppState: ObservableObject {
         showTypeBar = false
         phase = .listening
         displayTranscript = ""
-        statusText = "Listening continuously…"
-        expandPill(autoHideAfter: 1.8)
+        statusText = "Listening"
+        isPillExpanded = false
         voiceEngine.startContinuousListening()
     }
 
