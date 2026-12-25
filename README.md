@@ -8,7 +8,7 @@
 
 Summon **Sky** anywhere with **`⌥ Space`**, or let the floating mascot listen hands-free with adaptive voice thresholds.
 
-**[🌐 Live Landing Page](https://dubeysuraj864.github.io/SkyRide/)** • **[⬇️ Download DMG](https://github.com/dubeysuraj864/SkyRide/releases/latest/download/SkyRide.dmg)** • **[★ Star on GitHub](https://github.com/dubeysuraj864/SkyRide)**
+**[🌐 Live Website](https://skyride-mac.vercel.app)** • **[⬇️ Download DMG](https://github.com/dubeysuraj864/SkyRide/releases/latest/download/SkyRide.dmg)** • **[★ Star on GitHub](https://github.com/dubeysuraj864/SkyRide)**
 
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?style=flat-square&logo=apple)
 ![Swift 5.10+](https://img.shields.io/badge/Swift-5.10%2B-orange?style=flat-square&logo=swift)
