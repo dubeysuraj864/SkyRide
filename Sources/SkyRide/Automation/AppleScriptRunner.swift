@@ -1,3 +1,4 @@
+import ApplicationServices
 import Foundation
 
 enum AppleScriptError: LocalizedError {
@@ -33,7 +34,7 @@ enum AppleScriptRunner {
         }
         if process.isRunning {
             process.terminate()
-            throw AppleScriptError.executionFailed("Automation script timed out.")
+            throw AppleScriptError.executionFailed("That took too long — please try again.")
         }
 
         let outData = stdoutPipe.fileHandleForReading.readDataToEndOfFile()
@@ -42,9 +43,42 @@ enum AppleScriptRunner {
         let errorText = String(data: errData, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
 
         if process.terminationStatus != 0 {
-            throw AppleScriptError.executionFailed(errorText.isEmpty ? "osascript failed (\(process.terminationStatus))" : errorText)
+            throw AppleScriptError.executionFailed(friendlyError(errorText))
         }
         return output
+    }
+
+    /// Converts raw AppleScript / System Events errors into accurate, plain-English messages.
+    /// When Accessibility truly isn't granted, triggers the real macOS prompt directly.
+    static func friendlyError(_ raw: String) -> String {
+        let lower = raw.lowercased()
+        if lower.contains("not allowed to send keystrokes") || lower.contains("assistive access") || lower.contains("-25211") {
+            let trusted = AXIsProcessTrusted()
+            if !trusted {
+                DispatchQueue.main.async {
+                    let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
+                    _ = AXIsProcessTrustedWithOptions(options)
+                }
+                return "Please allow Accessibility for SkyRide."
+            }
+            return "Toggle SkyRide off & on in Accessibility (new build)."
+        }
+        if lower.contains("not authorized to send apple events") || lower.contains("-1743") {
+            return "Please allow Automation for SkyRide in Settings."
+        }
+        if lower.contains("user canceled") || lower.contains("(-128)") {
+            return "Canceled."
+        }
+        if lower.contains("timed out") {
+            return "That took too long — please try again."
+        }
+        if lower.contains("can’t get application") || lower.contains("can't get application") || lower.contains("application isn’t running") || lower.contains("application isn't running") {
+            return "That app isn't open right now."
+        }
+        if lower.contains("can’t get process") || lower.contains("can't get process") || lower.contains("can’t get window") || lower.contains("can't get window") || lower.contains("invalid index") || lower.contains("-1728") {
+            return "Couldn't find that window."
+        }
+        return "Sorry, I couldn't do that."
     }
 
     static func escape(_ value: String) -> String {
