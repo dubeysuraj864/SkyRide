@@ -100,15 +100,10 @@ struct OverlayView: View {
                                 .foregroundStyle(.white.opacity(0.95))
                                 .lineLimit(2)
                         }
-                        HStack(spacing: 5) {
-                            Circle()
-                                .fill(statusDotColor)
-                                .frame(width: 5, height: 5)
-                            Text(state.statusText)
-                                .font(.system(size: 11, weight: .regular, design: .rounded))
-                                .foregroundStyle(.white.opacity(0.68))
-                                .lineLimit(1)
-                        }
+                        Text(state.statusText)
+                            .font(.system(size: 11, weight: .regular, design: .rounded))
+                            .foregroundStyle(.white.opacity(0.72))
+                            .lineLimit(1)
                     }
                 }
                 .padding(.horizontal, 11)
